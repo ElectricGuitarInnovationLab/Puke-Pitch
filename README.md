@@ -1,10 +1,8 @@
 # Puke Pitch
 
-Puke Pitch is a real-time polyphonic pitch shifter for mono and stereo audio.
-It builds as a VST3 effect and, on macOS, an Audio Unit (AUv2).
-The RATLab develops Puke Pitch as part of [Puke Studio](https://puke.studio).
-The pitch engine and DSP tests are adapted from
-[TONE3000’s tone3000-plugin](https://github.com/tone-3000/tone3000-plugin).
+**Puke Pitch** is real-time polyphonic pitch shifter for mono and stereo audio developed by [the RATLab](http://theratlab.org) as part of [Puke Studio](http://puke.studio) and adapted from the [TONE3000 tone3000-plugin](https://github.com/tone-3000/tone3000-plugin). Puke Pitch has substantially diverged from the upstream codebase, and is now an independent repository.
+
+The Puke Pitch VST/AU plugin can be downloaded from the Releases section of this repository. It is also bundled with the installation of [Puke](https://github.com/the-RAT-Lab/Puke), an open-source programming language for creating audio effects, synthesis, and more. For more information about Puke and Puke Amp, visit the [Puke Studio website](https://puke.studio).
 
 ## Licensing and contributions
 
