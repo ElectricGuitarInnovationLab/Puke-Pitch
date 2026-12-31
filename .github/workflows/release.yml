@@ -132,5 +132,29 @@ jobs:
             "puke-pitch_${version}_amd64.deb"
           )
           sha256sum "${assets[@]}" > SHA256SUMS.txt
-          gh release create "v$version" --draft --target "$GITHUB_SHA" --generate-notes \
+          tag="v$version"
+          previous=$(gh release list --exclude-drafts --exclude-pre-releases --limit 100 \
+            --json tagName --jq "[.[] | select(.tagName != \"$tag\")][0].tagName // empty")
+          changelog="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/commits/$tag"
+          if [[ -n $previous ]]; then
+            changelog="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/$previous...$tag"
+          fi
+          cat > "$RUNNER_TEMP/notes.md" <<EOF
+          Puke Pitch is available for:
+
+          —Mac \`${assets[0]}\`<br>
+          —Windows \`${assets[1]}\`<br>
+          —Linux (Ubuntu) \`${assets[2]}\`
+
+          **A note about Windows code signing**
+
+          Our macOS releases are digitally signed and notarized. Our Windows releases are currently unsigned because the identity verification requirements of the code-signing service we evaluated include biometric data collection, retention, and potential secondary use beyond what we consider necessary for software publisher verification.
+
+          We support responsible software security practices and will reconsider Windows code signing when an acceptable, privacy-respecting solution becomes available.
+
+          Windows users may encounter a SmartScreen warning when installing our software. We encourage users to obtain our releases exclusively through our official distribution channels and verify the accompanying SHA-256 checksums.
+
+          **Full Changelog** $changelog
+          EOF
+          gh release create "$tag" --draft --target "$GITHUB_SHA" --notes-file "$RUNNER_TEMP/notes.md" \
             --title "Puke Pitch $version" "${assets[@]}" SHA256SUMS.txt

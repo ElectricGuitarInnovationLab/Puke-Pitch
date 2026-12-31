@@ -138,7 +138,7 @@ git pull --ff-only origin main
 Use a version higher than the current one in `CMakeLists.txt`. Each part
 must be decimal without leading zeroes, up to `65535.255.255`. The script
 checks for tracked edits, a synchronized branch and duplicate tags. The
-tag must match the project version. GitHub generates the release notes.
+tag must match the project version. The workflow writes the installer names, Windows signing note and a changelog link comparing the previous stable release to the new tag. The first release links to its commit history.
 
 Follow **Actions → Release**. Review the draft under **Releases** and click **Publish release**. After publication, download the files and
 `SHA256SUMS.txt` from **Releases**. Run `shasum -a 256 -c SHA256SUMS.txt`
