@@ -57,6 +57,7 @@ for bundle in "$plugins/VST3/Puke Pitch.vst3" "$plugins/Components/Puke Pitch.co
         rm "$work/submit.zip"
     fi
     codesign --verify --deep --strict "$bundle"
+    if [[ ${GITHUB_ACTIONS:-} == true ]]; then continue; fi
     archive="$work/${name##*.}"
     mkdir "$archive"
     ditto "$bundle" "$archive/$name"

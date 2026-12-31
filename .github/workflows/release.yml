@@ -6,9 +6,9 @@ name: Release
   workflow_dispatch:
     inputs:
       sign_mac:
-        description: Sign and notarize the macOS test builds from main
+        description: Sign and notarize macOS builds and create a draft release from main
         type: boolean
-        default: false
+        default: true
 
 permissions:
   contents: read
@@ -22,10 +22,13 @@ jobs:
         include:
           - platform: macOS
             runner: macos-15
+            package: "*.pkg"
           - platform: Windows
             runner: windows-2022
+            package: "*.exe"
           - platform: Linux
             runner: ubuntu-24.04
+            package: "*.deb"
     runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v6
@@ -80,7 +83,7 @@ jobs:
         if: runner.os == 'macOS' && github.event_name == 'workflow_dispatch' && inputs.sign_mac == false
         run: CodesigningScripts/package-mac.sh build --unsigned
 
-      - name: Build Windows installer and VST3 archive
+      - name: Build Windows installer
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
@@ -91,8 +94,6 @@ jobs:
           }
           & $iscc "/DVersion=$env:VERSION" scripts\PukePitch.iss
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          $bundle = 'build\PukePitch_artefacts\Release\VST3\Puke Pitch.vst3'
-          Compress-Archive -LiteralPath $bundle, 'LICENSE', 'THIRD_PARTY.md', 'LicenseText.rtf' -DestinationPath "dist\Puke-Pitch-$env:VERSION-Windows-x64-vst3.zip"
 
       - name: Build Debian package
         if: runner.os == 'Linux'
@@ -101,35 +102,35 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.platform }}
-          path: dist/*
+          path: dist/${{ matrix.package }}
           if-no-files-found: error
 
   publish:
-    if: github.event_name == 'push'
+    if: github.event_name == 'push' || (inputs.sign_mac && github.ref == 'refs/heads/main')
     needs: build
     runs-on: ubuntu-24.04
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
       - uses: actions/download-artifact@v8
         with:
           path: dist
           merge-multiple: true
-      - name: Publish all six assets together
+      - name: Create draft with the three installers
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
+          version=$(python3 scripts/release-version.py)
           cd dist
-          version=${GITHUB_REF_NAME#v}
           assets=(
             "Puke-Pitch-$version-macOS.pkg"
-            "Puke-Pitch-$version-macOS-component.zip"
-            "Puke-Pitch-$version-macOS-vst3.zip"
             "Puke-Pitch-$version-Windows-x64.exe"
-            "Puke-Pitch-$version-Windows-x64-vst3.zip"
             "puke-pitch_${version}_amd64.deb"
           )
           sha256sum "${assets[@]}" > SHA256SUMS.txt
-          gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes \
+          gh release create "v$version" --draft --target "$GITHUB_SHA" --generate-notes \
             --title "Puke Pitch $version" "${assets[@]}" SHA256SUMS.txt

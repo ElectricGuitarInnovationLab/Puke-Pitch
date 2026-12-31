@@ -3,12 +3,12 @@
 Run `./scripts/prepare-release.sh 0.3.1` from the repository root to publish
 version 0.3.1. The script updates the CMake project version, commits it and
 pushes `main` and the annotated tag `v0.3.1` together. The [Release workflow](.github/workflows/release.yml)
-runs the tests on all three platforms and publishes only after all builds pass.
+runs the tests on all three platforms and creates a draft only after all builds pass.
 
 | Platform | Release files | Installation |
 | --- | --- | --- |
-| macOS 11+ (Apple silicon and Intel) | Signed and notarized PKG, VST3 ZIP and AUv2 ZIP | The PKG installs both formats in `/Library/Audio/Plug-Ins` |
-| Windows x64 | Inno Setup EXE and VST3 ZIP | The EXE installs to `C:\Program Files\Common Files\VST3` |
+| macOS 11+ (Apple silicon and Intel) | Signed and notarized PKG | The PKG installs both formats in `/Library/Audio/Plug-Ins` |
+| Windows x64 | Inno Setup EXE | The EXE installs to `C:\Program Files\Common Files\VST3` |
 | Ubuntu 24.04 amd64 | DEB containing the VST3 | Run `sudo apt install ./puke-pitch_0.3.1_amd64.deb` to install under `/usr/lib/vst3` |
 
 Both graphical installers display [LicenseText.rtf](LicenseText.rtf) for
@@ -32,9 +32,8 @@ Windows and Linux packages are unsigned. Each release includes `SHA256SUMS.txt`.
    and allow the official checkout, upload-artifact and download-artifact
    actions. The publish job needs `contents: write` on the repository token.
 3. For an unsigned test, open **Actions → Release → Run workflow**, select
-   `main` and leave **Sign and notarize the macOS test builds** unchecked.
-   Download the three artifacts from the run summary. Manual runs never
-   publish a release.
+   `main` and leave **Sign and notarize macOS builds and create a draft release from main** unchecked.
+   Download the three artifacts from the run summary. Unchecked runs only upload artifacts.
 
 ## 2. Export the two Apple signing identities
 
@@ -100,22 +99,21 @@ temporary keychain and credential files at the end of the signing step.
 ## 5. Test the signed build
 
 1. Run **Actions → Release → Run workflow** on `main` with **Sign and
-   notarize the macOS test builds** checked. The macOS job signs each
+   notarize macOS builds and create a draft release from main** checked. The macOS job signs each
    universal bundle with hardened runtime, submits it to Apple, staples
    the ticket and verifies the signature. It then builds the PKG from those
    bundles, signs it with Developer ID Installer and separately notarizes,
    staples and checks the PKG.
 2. Download and extract the macOS artifact. In its directory, check the
-   installer and the two plugin ZIPs. Substitute the version shown in the
+   installer. Substitute the version shown in the
    artifact names.
 
    ```sh
    pkgutil --check-signature Puke-Pitch-0.1.0-macOS.pkg
    spctl --assess --type install --verbose Puke-Pitch-0.1.0-macOS.pkg
    xcrun stapler validate Puke-Pitch-0.1.0-macOS.pkg
-   ditto -x -k Puke-Pitch-0.1.0-macOS-vst3.zip vst3
-   ditto -x -k Puke-Pitch-0.1.0-macOS-component.zip au
-   for bundle in "vst3/Puke Pitch.vst3" "au/Puke Pitch.component"; do
+   # After installing the PKG, check both installed bundles.
+   for bundle in "/Library/Audio/Plug-Ins/VST3/Puke Pitch.vst3" "/Library/Audio/Plug-Ins/Components/Puke Pitch.component"; do
      codesign --verify --deep --strict --verbose=2 "$bundle"
      xcrun stapler validate "$bundle"
    done
@@ -129,6 +127,8 @@ temporary keychain and credential files at the end of the signing step.
 
 ## 6. Publish
 
+A signed manual run on main creates a draft for the current version. Publish that draft directly or use the command below for a higher version. Use one route per version.
+
 ```sh
 git switch main
 git pull --ff-only origin main
@@ -140,7 +140,7 @@ must be decimal without leading zeroes, up to `65535.255.255`. The script
 checks for tracked edits, a synchronized branch and duplicate tags. The
 tag must match the project version. GitHub generates the release notes.
 
-Follow **Actions → Release**. After publication, download the files and
+Follow **Actions → Release**. Review the draft under **Releases** and click **Publish release**. After publication, download the files and
 `SHA256SUMS.txt` from **Releases**. Run `shasum -a 256 -c SHA256SUMS.txt`
 on macOS or `sha256sum -c SHA256SUMS.txt` on Linux in the download directory.
 
