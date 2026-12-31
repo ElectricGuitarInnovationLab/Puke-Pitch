@@ -132,7 +132,7 @@ A signed manual run on main creates a draft for the current version. Publish tha
 ```sh
 git switch main
 git pull --ff-only origin main
-./scripts/prepare-release.sh 0.3.1
+./scripts/prepare-release.sh 0.1.1
 ```
 
 Use a version higher than the current one in `CMakeLists.txt`. Each part
