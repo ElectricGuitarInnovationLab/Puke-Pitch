@@ -1,3 +1,4 @@
+#include <BinaryData.h>
 #include "PitchShift.h"
 #include <juce_audio_processors/juce_audio_processors.h>
 
@@ -122,7 +123,9 @@ private:
   const std::atomic<float>* tonality = state.getRawParameterValue("tonality");
 };
 
-constexpr auto accent = 0xffb9ef69;
+constexpr auto accent = 0xff7cfa00;
+constexpr auto purple = 0xff8f37ff;
+constexpr auto lavender = 0xffd5a4fb;
 constexpr auto ink = 0xfff5f4ee;
 constexpr auto muted = 0xffa5acae;
 
@@ -145,7 +148,7 @@ class KnobStyle final : public juce::LookAndFeel_V4 {
       g.setColour(juce::Colour(colour));
       g.strokePath(path, juce::PathStrokeType(4.0f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
     };
-    arc(start, end, 0xff373d40);
+    arc(start, end, purple);
     const float zero = (start + end) * 0.5f;
     arc(std::min(zero, angle), std::max(zero, angle), accent);
     const auto face = juce::Rectangle<float>(2 * radius - 34, 2 * radius - 34).withCentre(centre);
@@ -179,6 +182,23 @@ private:
 class Editor final : public juce::AudioProcessorEditor {
 public:
   explicit Editor(Processor& processor) : AudioProcessorEditor(processor) {
+    auto icon = juce::Drawable::createFromImageData(BinaryData::gear_svg, BinaryData::gear_svgSize);
+    icon->replaceColour(juce::Colours::black, juce::Colour(lavender));
+    gear.setImages(icon.get());
+    gear.onClick = [this] { showSettings(true); };
+    addAndMakeVisible(gear);
+
+    auto rat = juce::Drawable::createFromImageData(BinaryData::rat_svg, BinaryData::rat_svgSize);
+    ratLogo.setImages(rat.get());
+    ratLogo.onClick = [] { juce::URL("https://theratlab.org").launchInDefaultBrowser(); };
+    closePage.onClick = [this] { showSettings(false); };
+    closePage.setColour(juce::TextButton::buttonColourId, juce::Colour(purple));
+    for (auto* link : {&project, &tone, &license, &notices}) {
+      link->setColour(juce::HyperlinkButton::textColourId, juce::Colour(lavender));
+      link->setFont(juce::FontOptions(15.0f), false);
+    }
+    for (auto* item : pageItems) addChildComponent(item);
+
     pitch.setLookAndFeel(&style);
     pitch.setSliderStyle(juce::Slider::RotaryVerticalDrag);
     pitch.setTextBoxStyle(juce::Slider::TextBoxBelow, false, 130, 36);
@@ -190,7 +210,9 @@ public:
     addAndMakeVisible(pitch);
     advanced.setClickingTogglesState(true);
     advanced.setColour(juce::TextButton::buttonColourId, juce::Colour(0xff292e30));
-    advanced.setColour(juce::TextButton::buttonOnColourId, juce::Colour(0xff394331));
+    advanced.setColour(juce::TextButton::buttonOnColourId, juce::Colour(purple));
+    advanced.setColour(juce::TextButton::textColourOffId, juce::Colour(lavender));
+    advanced.setColour(juce::TextButton::textColourOnId, juce::Colours::white);
     advanced.onClick = [this] { setSize(320, advanced.getToggleState() ? 478 : 310); };
     addAndMakeVisible(advanced);
 
@@ -202,7 +224,7 @@ public:
       slider->setSliderStyle(juce::Slider::LinearHorizontal);
       slider->setTextBoxStyle(juce::Slider::TextBoxRight, false, 78, 24);
       slider->setColour(juce::Slider::trackColourId, juce::Colour(accent));
-      slider->setColour(juce::Slider::thumbColourId, juce::Colour(ink));
+      slider->setColour(juce::Slider::thumbColourId, juce::Colour(lavender));
       slider->setColour(juce::Slider::textBoxOutlineColourId, juce::Colours::transparentBlack);
     }
     mix.setTitle("Mix");
@@ -230,34 +252,92 @@ public:
     pitch.setLookAndFeel(nullptr);
   }
 
+  bool keyPressed(const juce::KeyPress& key) override {
+    if (!settingsOpen || key != juce::KeyPress::escapeKey) return false;
+    showSettings(false);
+    return true;
+  }
+
   void paint(juce::Graphics& g) override {
     g.fillAll(juce::Colour(0xff191d1f));
     g.setColour(juce::Colour(ink));
     g.setFont(juce::FontOptions(19.0f, juce::Font::bold));
-    g.drawText("Puke Pitch", 0, 12, 320, 24, juce::Justification::centred);
-    g.setColour(juce::Colour(muted));
-    g.setFont(14.0f);
-    g.drawText("Semitones", 0, 235, 320, 18, juce::Justification::centred);
-    g.drawText("-24", 42, 175, 42, 20, juce::Justification::centred);
-    g.drawText("+24", 236, 175, 42, 20, juce::Justification::centred);
-    if (advanced.getToggleState()) {
-      g.drawText("Buffer", 22, 354, 103, 26, juce::Justification::centredLeft);
-      g.drawText("Mix", 22, 392, 103, 26, juce::Justification::centredLeft);
-      g.drawText("Preserve highs", 22, 430, 103, 26, juce::Justification::centredLeft);
+    if (settingsOpen) {
+      g.drawText("Settings", 22, 14, 170, 28, juce::Justification::centredLeft);
+      g.setColour(juce::Colour(0xff24292c));
+      g.fillRoundedRectangle(10, 55, 300, 162, 10);
+      g.fillRoundedRectangle(10, 230, 300, 236, 10);
+      g.setFont(14.0f);
+      g.setColour(juce::Colour(ink));
+      g.drawText("Adapted by the RATLab", 0, 379, 320, 20, juce::Justification::centred);
+      g.setColour(juce::Colour(muted));
+      g.drawText("Version " JucePlugin_VersionString, 0, 329, 320, 20, juce::Justification::centred);
+    } else {
+      const auto title = getAudioProcessor()->getName();
+      const int textWidth = juce::GlyphArrangement::getStringWidthInt(g.getCurrentFont(), title);
+      const int titleX = (getWidth() - textWidth + (logo ? 40 : 0)) / 2;
+      if (logo)
+        logo->drawWithin(g, {float(titleX - 40), 8, 32, 32}, juce::RectanglePlacement::centred, 1.0f);
+      g.drawText(title, titleX, 12, textWidth, 24, juce::Justification::centred);
+      g.setColour(juce::Colour(muted));
+      g.setFont(14.0f);
+      g.drawText("Semitones", 0, 235, 320, 18, juce::Justification::centred);
+      g.drawText("-24", 42, 175, 42, 20, juce::Justification::centred);
+      g.drawText("+24", 236, 175, 42, 20, juce::Justification::centred);
+    }
+    if (settingsOpen || advanced.getToggleState()) {
+      const int y = settingsOpen ? 66 : 314;
+      g.setColour(juce::Colour(muted));
+      g.setFont(14.0f);
+      g.drawText("Buffer", 22, y + 40, 103, 26, juce::Justification::centredLeft);
+      g.drawText("Mix", 22, y + 78, 103, 26, juce::Justification::centredLeft);
+      g.drawText("Preserve highs", 22, y + 116, 103, 26, juce::Justification::centredLeft);
     }
   }
 
   void resized() override {
+    gear.setBounds(277, 7, 34, 34);
+    closePage.setBounds(233, 14, 65, 28);
+    ratLogo.setBounds(115, 239, 90, 66);
+    project.setBounds(90, 305, 140, 24);
+    tone.setBounds(50, 353, 220, 24);
+    license.setBounds(40, 419, 80, 26);
+    notices.setBounds(121, 419, 159, 26);
     pitch.setBounds(64, 40, 192, 196);
     advanced.setBounds(98, 266, 124, 30);
-    for (auto* control : controls) control->setVisible(advanced.getToggleState());
-    step.setBounds(18, 314, 280, 26);
-    window.setBounds(134, 354, 164, 26);
-    mix.setBounds(128, 392, 170, 26);
-    tonality.setBounds(128, 430, 170, 26);
+    for (auto* control : controls) control->setVisible(settingsOpen || advanced.getToggleState());
+    const int y = settingsOpen ? 66 : 314;
+    step.setBounds(18, y, 280, 26);
+    window.setBounds(134, y + 40, 164, 26);
+    mix.setBounds(128, y + 78, 170, 26);
+    tonality.setBounds(128, y + 116, 170, 26);
   }
 
 private:
+  void showSettings(bool open) {
+    settingsOpen = open;
+    gear.setVisible(!open);
+    pitch.setVisible(!open);
+    advanced.setVisible(!open);
+    for (auto* item : pageItems) item->setVisible(open);
+    const int height = open || advanced.getToggleState() ? 478 : 310;
+    if (getHeight() == height) resized();
+    else setSize(320, height);
+    repaint();
+  }
+
+  bool settingsOpen = false;
+  juce::DrawableButton gear{"Settings", juce::DrawableButton::ImageFitted};
+  juce::DrawableButton ratLogo{"Visit the RATLab", juce::DrawableButton::ImageFitted};
+  juce::TextButton closePage{"Close"};
+  const juce::String repository{"https://github.com/ElectricGuitarInnovationLab/Puke-Pitch"};
+  juce::HyperlinkButton project{"Puke Pitch", juce::URL(repository)};
+  juce::HyperlinkButton tone{"TONE3000 pitch shifter", juce::URL("https://github.com/tone-3000/tone3000-plugin")};
+  juce::HyperlinkButton license{"License", juce::URL(repository + "/blob/main/LICENSE")};
+  juce::HyperlinkButton notices{"Third-party notices", juce::URL(repository + "/blob/main/THIRD_PARTY.md")};
+  std::array<juce::Component*, 6> pageItems{&closePage, &ratLogo, &project, &tone, &license, &notices};
+  const std::unique_ptr<juce::Drawable> logo =
+      juce::Drawable::createFromImageData(BinaryData::puke_svg, BinaryData::puke_svgSize);
   KnobStyle style;
   juce::Slider mix, tonality;
   juce::ComboBox window;

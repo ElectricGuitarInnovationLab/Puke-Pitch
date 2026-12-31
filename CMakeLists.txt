@@ -38,12 +38,13 @@ if(APPLE)
     endforeach()
 endif()
 
+juce_add_binary_data(PitchAssets SOURCES assets/puke.svg assets/gear.svg assets/rat.svg)
 target_sources(PukePitch PRIVATE src/Plugin.cpp src/PitchShift.cpp)
 target_include_directories(PukePitch PUBLIC src)
 target_compile_definitions(PukePitch PUBLIC
     JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0 JUCE_VST3_CAN_REPLACE_VST2=0)
 target_link_libraries(PukePitch PRIVATE
-    juce::juce_audio_processors juce::juce_dsp
+    PitchAssets juce::juce_audio_processors juce::juce_dsp
     juce::juce_recommended_config_flags)
 
 option(PUKE_PITCH_TESTS "Build pitch tests" OFF)
