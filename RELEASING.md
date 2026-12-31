@@ -42,7 +42,7 @@ Windows and Linux packages are unsigned. Each release includes `SHA256SUMS.txt`.
    [Certificates, Identifiers & Profiles](https://developer.apple.com/account/resources/certificates/list),
    obtain a **Developer ID Application** certificate for the plugin bundles
    and a **Developer ID Installer** certificate for the PKG. You can reuse
-   the Puke Amp identities if both certificates are valid and you have their
+   existing identities if both certificates are valid and you have their
    private keys. For new certificates, generate the signing request on this
    Mac in Keychain Access and install the issued certificates here.
 2. Open **Keychain Access → login → My Certificates**. Expand each identity
@@ -80,8 +80,8 @@ surrounding quotation marks.
 | `MACOS_CERTIFICATE_P12_BASE64` | Base64 of the combined PKCS#12 export |
 | `MACOS_CERTIFICATE_P12_PASSWORD` | Password set during export |
 | `APPLE_NOTARY_KEY_BASE64` | Base64 of the team API private key |
-| `APPLE_NOTARY_KEY_ID` | Team API key ID |
-| `APPLE_NOTARY_ISSUER_ID` | Team API issuer UUID |
+| `APPLE_NOTARY_KEY_ID` | Team API key ID (from App Store Connect)|
+| `APPLE_NOTARY_ISSUER_ID` | Team API issuer UUID (from App Store Connect)|
 
 For the two Base64 values, run each command separately on your Mac and
 paste the clipboard into the corresponding secret before the next command.
