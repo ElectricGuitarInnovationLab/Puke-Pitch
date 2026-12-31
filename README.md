@@ -113,5 +113,10 @@ To install, copy the entire VST3 bundle to your platform's plug-in folder.
 - Linux — `~/.vst3`
 
 For AUv2 on macOS, copy the component to `~/Library/Audio/Plug-Ins/Components`.
+
+## Releases
+
+See the [release guide](RELEASING.md) for GitHub Actions, macOS signing and
+notarization, and publishing with `./scripts/prepare-release.sh MAJOR.MINOR.PATCH`.
 In Puke, scan the VST3 folder in plugin sources and select **Puke Pitch**
 in a Plugin Host node.

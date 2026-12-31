@@ -1,3 +1,5 @@
 # Preset files are magic-prefixed binary ValueTree streams; never diff,
 # merge, or EOL-convert them.
 *.t3kpreset binary
+*.sh text eol=lf
+LicenseText.rtf -text

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<installer-gui-script minSpecVersion="2">
+    <title>Puke Pitch @VERSION@</title>
+    <license file="LicenseText.rtf" mime-type="text/rtf"/>
+    <domains enable_anywhere="false" enable_currentUserHome="false" enable_localSystem="true"/>
+    <options customize="never" require-scripts="false" hostArchitectures="x86_64,arm64"/>
+    <volume-check>
+        <allowed-os-versions>
+            <os-version min="11.0"/>
+        </allowed-os-versions>
+    </volume-check>
+    <choices-outline>
+        <line choice="plugins"/>
+    </choices-outline>
+    <choice id="plugins" title="Puke Pitch VST3 and Audio Unit">
+        <pkg-ref id="com.pukestudio.pitch.installer"/>
+    </choice>
+    <pkg-ref id="com.pukestudio.pitch.installer" version="@VERSION@">PukePitch.pkg</pkg-ref>
+</installer-gui-script>
