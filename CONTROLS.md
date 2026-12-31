@@ -1,5 +1,9 @@
 # Puke Pitch controls
 
+## Pitch
+
+Select **Pitch** in your DAW’s plugin automation list to control the main knob from −24 to +24 semitones. With **Whole semitones** on (default), the plugin rounds each value to the nearest semitone. Turn it off for fractional shifts in steps of 0.01 semitone.
+
 ## Buffer
 
 Buffer sets how much recent audio the pitch shifter can use to match waveforms when it joins two sections of sound. A longer buffer gives it more room to match low notes and lets it make fewer joins. A shorter buffer reduces the latency reported to your DAW.

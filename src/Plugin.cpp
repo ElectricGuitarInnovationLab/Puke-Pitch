@@ -12,7 +12,7 @@ State::ParameterLayout makeParameters() {
   constexpr float span = PitchShift::kSemitoneRange;
   layout.add(std::make_unique<FloatParam>(
       ID{"pitch", 1}, "Pitch", juce::NormalisableRange<float>{-span, span, 0.01f}, 0.0f,
-      juce::AudioParameterFloatAttributes().withLabel("st").withStringFromValueFunction(
+      juce::AudioParameterFloatAttributes().withAutomatable(true).withLabel("st").withStringFromValueFunction(
           [](float value, int) {
             const int cents = juce::roundToInt(value * 100);
             const auto display = juce::String(cents / 100.0, cents % 100 == 0 ? 0 : 2);
