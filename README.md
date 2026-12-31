@@ -47,6 +47,12 @@ Start in the parent directory where you want to clone the project. If you
 already have a checkout, open a terminal in its root and skip the clone and
 `cd` commands.
 
+In VS Code, open the folder containing `CMakeLists.txt` and
+`scripts/prepare-release.sh`. Run `git clone` from its parent directory
+only when you need a new checkout. Cloning inside the repository creates
+a nested `Puke-Pitch/` checkout. If you already have one, leave it unstaged
+in the outer repository and run release commands from the outer folder.
+
 ### macOS (Terminal)
 
 Install Xcode from the App Store and open it once to finish setup. If you
